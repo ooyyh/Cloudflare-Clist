@@ -7,6 +7,7 @@ import { getFileType, isPreviewable } from "~/lib/file-utils";
 import { apiFileUrl } from "~/lib/api-path";
 import { uploadManager, filesFromDataTransfer, migrateLegacyUploads, type EnqueueEntry } from "~/lib/upload-manager";
 import { UploadTaskPanel } from "~/components/UploadTaskPanel";
+import { ApiTokenManager } from "~/components/ApiTokenManager";
 import { marked } from "marked";
 import {
   X, Plus, Search, Sun, Moon, SlidersHorizontal, LogIn, LogOut, ShieldCheck, Cloud,
@@ -931,7 +932,7 @@ function SettingsModal({
   webdavEnabled: boolean;
   storages: StorageInfo[];
 }) {
-  const [activeTab, setActiveTab] = useState<'general' | 'webdav' | 'backup' | 'audit' | 'about'>('general');
+  const [activeTab, setActiveTab] = useState<'general' | 'webdav' | 'backup' | 'audit' | 'tokens' | 'about'>('general');
   const [exporting, setExporting] = useState(false);
   const [importing, setImporting] = useState(false);
   const [importMode, setImportMode] = useState<'merge' | 'replace'>('merge');
@@ -1043,7 +1044,7 @@ function SettingsModal({
 
   return (
     <div className="fixed inset-0 bg-black/50 dark:bg-black/70 backdrop-blur-sm flex items-center justify-center z-50 p-4" onClick={onClose}>
-      <div className="bg-white dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-700 w-full max-w-md rounded-xl shadow-2xl" onClick={e => e.stopPropagation()}>
+      <div className="bg-white dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-700 w-full max-w-2xl max-h-[90vh] overflow-y-auto rounded-xl shadow-2xl" onClick={e => e.stopPropagation()}>
         <div className="px-4 py-3 border-b border-zinc-200 dark:border-zinc-700 flex items-center justify-between">
           <span className="text-zinc-900 dark:text-zinc-100 font-semibold text-sm">设置</span>
           <button onClick={onClose} className="icon-btn h-7 w-7" aria-label="关闭"><X /></button>
@@ -1091,6 +1092,14 @@ function SettingsModal({
               className={activeTab === 'audit' ? 'flex-1 px-4 py-2 text-xs font-medium transition text-blue-500 border-b-2 border-blue-500' : 'flex-1 px-4 py-2 text-xs font-medium transition text-zinc-500 hover:text-zinc-700 dark:hover:text-zinc-300'}
             >
               审计
+            </button>
+          )}
+          {isAdmin && (
+            <button
+              onClick={() => setActiveTab('tokens')}
+              className={activeTab === 'tokens' ? 'flex-1 px-3 py-2 text-xs font-medium transition text-blue-500 border-b-2 border-blue-500' : 'flex-1 px-3 py-2 text-xs font-medium transition text-zinc-500 hover:text-zinc-700 dark:hover:text-zinc-300'}
+            >
+              API 令牌
             </button>
           )}
           <button
@@ -1354,6 +1363,10 @@ function SettingsModal({
                 </div>
               )}
             </div>
+          )}
+
+          {activeTab === 'tokens' && isAdmin && (
+            <ApiTokenManager storages={storages.map(({ id, name, bucket }) => ({ id, name, bucket }))} />
           )}
 
           {activeTab === 'about' && (

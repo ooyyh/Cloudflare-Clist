@@ -314,6 +314,18 @@ export async function initDatabase(db: D1Database): Promise<void> {
       created_at TEXT DEFAULT (datetime('now')),
       expires_at TEXT NOT NULL
     )`,
+    `CREATE TABLE IF NOT EXISTS api_tokens (
+      id TEXT PRIMARY KEY,
+      name TEXT NOT NULL,
+      token_hash TEXT NOT NULL UNIQUE,
+      token_prefix TEXT NOT NULL,
+      scopes_json TEXT NOT NULL DEFAULT '[]',
+      expires_at TEXT,
+      last_used_at TEXT,
+      created_at TEXT DEFAULT (datetime('now')),
+      updated_at TEXT DEFAULT (datetime('now')),
+      revoked_at TEXT
+    )`,
     `CREATE TABLE IF NOT EXISTS shares (
       id TEXT PRIMARY KEY,
       storage_id INTEGER NOT NULL,
@@ -339,6 +351,8 @@ export async function initDatabase(db: D1Database): Promise<void> {
     )`,
     `CREATE INDEX IF NOT EXISTS idx_storages_is_public ON storages(is_public)`,
     `CREATE INDEX IF NOT EXISTS idx_sessions_expires_at ON sessions(expires_at)`,
+    `CREATE INDEX IF NOT EXISTS idx_api_tokens_hash ON api_tokens(token_hash)`,
+    `CREATE INDEX IF NOT EXISTS idx_api_tokens_revoked ON api_tokens(revoked_at)`,
     `CREATE INDEX IF NOT EXISTS idx_shares_token ON shares(share_token)`,
     `CREATE INDEX IF NOT EXISTS idx_shares_storage_id ON shares(storage_id)`,
   ];

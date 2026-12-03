@@ -56,6 +56,21 @@ function getWebdavParams(request: Request): { storageId: string; "*": string } |
 
 export default {
   async fetch(request, env, ctx) {
+    const url = new URL(request.url);
+
+    // 开放 API 的 CORS 预检：React Router 不处理 OPTIONS，这里直接短路返回
+    if (request.method === "OPTIONS" && url.pathname.startsWith("/api/v1")) {
+      return new Response(null, {
+        status: 204,
+        headers: {
+          "Access-Control-Allow-Origin": "*",
+          "Access-Control-Allow-Methods": "GET, POST, PUT, PATCH, DELETE, OPTIONS",
+          "Access-Control-Allow-Headers": "Authorization, Content-Type",
+          "Access-Control-Max-Age": "86400",
+        },
+      });
+    }
+
     const webdavParams = getWebdavParams(request);
     if (webdavParams) {
       return handleWebdavRequest(request, webdavParams, {
