@@ -129,6 +129,7 @@ export function ApiTokenManager({ storages }: { storages: StorageOption[] }) {
         外部 API 使用 Bearer 令牌认证。每个令牌可以限定多个存储和目录前缀，并独立配置读写权限；完整令牌仅在创建时显示。
         <div className="mt-2 font-mono">GET /api/v1/storages</div>
         <div className="font-mono">GET /api/v1/storages/:id/files/:path</div>
+        <a href="/docs/api" target="_self" className="mt-2 inline-block text-blue-700 underline hover:text-blue-900 dark:text-blue-300 dark:hover:text-blue-100">📖 查看完整 API 文档</a>
       </div>
 
       {createdSecret && (

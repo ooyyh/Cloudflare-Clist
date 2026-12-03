@@ -79,6 +79,7 @@ For GitHub Actions deployment, see [Deployment Guide](./deployment.md).
 - [Deployment Guide](./deployment.md)
 - [Configuration Reference](./configuration.md)
 - [WebDAV Setup](./webdav.md)
+- [API Reference](./api.md)
 
 ## Technologies Used
 
