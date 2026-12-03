@@ -64,6 +64,7 @@ flowchart LR
 - File upload, download, folder creation, rename, move, copy, and delete workflows
 - Preview support for common text, markdown, code, image, audio, video, and document files
 - Public share links with token-based access
+- Admin-issued scoped API tokens and an external `/api/v1` REST API, including share-link and QR generation
 - Storage statistics with visual charts for total size, file count, folder count, and file type distribution
 - Audit logs for admin actions and file operations
 - Cloudflare D1 persistence and Workers edge deployment
@@ -176,6 +177,20 @@ Important details:
 
 More details: [docs/webdav.md](./docs/webdav.md)
 
+## External API
+
+Administrators issue and manage tokens under **Settings → API Tokens**. Each token can be scoped to one or more storage buckets and directory prefixes, with independent permissions for listing, reading, uploading, creating folders, renaming/moving, deleting, and creating shares.
+
+External endpoints live under `/api/v1` and authenticate with `Authorization: Bearer <token>`:
+
+- `GET /api/v1/storages` — list storages visible to the token
+- `GET /api/v1/storages/{id}/files/{path}` — list, download, or read metadata
+- `PUT /api/v1/storages/{id}/files/{path}` — upload or replace a file
+- `POST ...?action=mkdir`, `PATCH`, `DELETE` — create, rename/move, and delete
+- `POST /api/v1/shares` — create a share link and QR code
+
+Full token values are shown only once at creation; the database stores a SHA-256 digest. See the [External API Reference](./docs/api.md) for endpoints and examples.
+
 ## Drive Configuration Notes
 
 CList follows the OpenList-style driver flow for cloud drive token refresh:
@@ -218,6 +233,7 @@ public/              static assets
 - [Deployment Guide](./docs/deployment.md)
 - [Configuration Guide](./docs/configuration.md)
 - [WebDAV Guide](./docs/webdav.md)
+- [External API Reference](./docs/api.md)
 - [GitHub Actions Deployment](./GITHUB_WORKFLOW_DEPLOY.md)
 
 ## Star History
